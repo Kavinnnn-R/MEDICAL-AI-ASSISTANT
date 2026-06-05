@@ -5,6 +5,8 @@ from config import Config
 from routes.audio import audio_bp
 from routes.report import report_bp
 
+from routes.consultations import consultations_bp
+
 import os
 
 app = Flask(__name__)
@@ -18,6 +20,7 @@ os.makedirs(Config.REPORTS_DIR, exist_ok=True)
 # Register routes
 app.register_blueprint(audio_bp)
 app.register_blueprint(report_bp)
+app.register_blueprint(consultations_bp)
 
 @app.get("/api/health")
 def health():

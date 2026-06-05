@@ -1,8 +1,11 @@
+from unittest import result
+
 from flask import Blueprint, request, jsonify
 import os, uuid
 from config import Config
 from agents.speech_agent import transcribe_audio
 from threading import Thread
+from models.consultation import save_consultation
 
 audio_bp = Blueprint("audio", __name__)
 
@@ -26,7 +29,23 @@ def transcribe():
 
     def run_transcription():
         result = transcribe_audio(save_path, doctor_id, patient_id)
+
+        if result.get("success"):
+            save_consultation(
+                consultation_id=consultation_id,
+                doctor_id=result.get("doctor_id", doctor_id),
+                patient_id=result.get("patient_id", patient_id),
+                transcript=result.get("transcript", ""),
+                diarized=result.get("diarized", ""),
+                summary=result.get("summary", ""),
+                report=result.get("report", ""),
+                audio_file=result.get("file", save_path)
+            )
+
+        result["consultation_id"] = consultation_id
+
         transcription_results[consultation_id] = result
+
         print(f"[TRANSCRIPT] {result}")
 
     Thread(target=run_transcription).start()
