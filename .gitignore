@@ -1,0 +1,29 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Environment Variables
+.env
+.env.local
+
+# Node / React
+node_modules/
+build/
+dist/
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# Firebase
+firebase-service-account.json
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# MongoDB local data
+data/db/
