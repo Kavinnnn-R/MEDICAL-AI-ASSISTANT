@@ -96,16 +96,27 @@ export default function AudioRecorder({
   const uploadAudio = async (blob, filename) => {
     const formData = new FormData();
 
-    formData.append("audio", blob, filename);
-    formData.append("doctor_id", doctorId || "DOC_UNKNOWN");
-    formData.append("doctor_email", doctorEmail || "unknown");
+formData.append("audio", blob, filename);
 
-    formData.append("patient_id", selectedPatient?.patient_id || "PAT_UNKNOWN");
-    formData.append(
-      "patient_name",
-      selectedPatient?.patient_name || "Unknown Patient"
-    );
-    formData.append("patient_phone", selectedPatient?.phone || "");
+formData.append("doctor_id", doctorId || "DOC_UNKNOWN");
+formData.append("doctor_email", doctorEmail || "unknown");
+
+formData.append(
+  "doctor_name",
+  localStorage.getItem("doctorName") || "Doctor"
+);
+
+formData.append("patient_id", selectedPatient?.patient_id || "PAT_UNKNOWN");
+
+formData.append(
+  "patient_name",
+  selectedPatient?.patient_name || "Unknown Patient"
+);
+
+formData.append(
+  "patient_phone",
+  selectedPatient?.phone || ""
+);;
 
     try {
       const res = await fetch(API_BASE_URL + "/api/transcribe", {
