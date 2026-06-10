@@ -4,6 +4,7 @@ import History from "./pages/History";
 import Login from "./pages/Login";
 import PatientRegistration from "./pages/PatientRegistration";
 import PatientSearch from "./pages/PatientSearch";
+import PatientTimeline from "./pages/PatientTimeline";
 import { useAuth } from "./context/AuthContext";
 
 const API_BASE_URL = "http://localhost:5000";
@@ -72,6 +73,7 @@ function App() {
           justifyContent: "space-between",
           alignItems: "center",
           marginBottom: "20px",
+          gap: "20px",
         }}
       >
         <div>
@@ -142,20 +144,46 @@ function App() {
         </button>
       </div>
 
-      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-        <button onClick={() => setPage("record")} style={navButtonStyle(page === "record")}>
+      <div
+        style={{
+          display: "flex",
+          gap: "10px",
+          marginBottom: "20px",
+          flexWrap: "wrap",
+        }}
+      >
+        <button
+          onClick={() => setPage("record")}
+          style={navButtonStyle(page === "record")}
+        >
           New Consultation
         </button>
 
-        <button onClick={() => setPage("patient")} style={navButtonStyle(page === "patient")}>
+        <button
+          onClick={() => setPage("patient")}
+          style={navButtonStyle(page === "patient")}
+        >
           Patient Registration
         </button>
 
-        <button onClick={() => setPage("patientSearch")} style={navButtonStyle(page === "patientSearch")}>
+        <button
+          onClick={() => setPage("patientSearch")}
+          style={navButtonStyle(page === "patientSearch")}
+        >
           Patient Search
         </button>
 
-        <button onClick={() => setPage("history")} style={navButtonStyle(page === "history")}>
+        <button
+          onClick={() => setPage("patientTimeline")}
+          style={navButtonStyle(page === "patientTimeline")}
+        >
+          Patient Timeline
+        </button>
+
+        <button
+          onClick={() => setPage("history")}
+          style={navButtonStyle(page === "history")}
+        >
           History
         </button>
       </div>
@@ -178,6 +206,10 @@ function App() {
             setPage("record");
           }}
         />
+      )}
+
+      {page === "patientTimeline" && (
+        <PatientTimeline patient={selectedPatient} />
       )}
 
       {page === "history" && <History doctorId={doctorId} />}
