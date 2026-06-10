@@ -1,9 +1,13 @@
-
 import { useState, useRef } from "react";
 
 const API_BASE_URL = "http://localhost:5000";
 
-export default function AudioRecorder({ onUploadComplete }) {
+export default function AudioRecorder({
+  onUploadComplete,
+  doctorId,
+  doctorEmail,
+  selectedPatient,
+}) {
   const [status, setStatus] = useState("idle");
   const [elapsed, setElapsed] = useState(0);
   const [recordings, setRecordings] = useState([]);
@@ -19,12 +23,17 @@ export default function AudioRecorder({ onUploadComplete }) {
   const timerRef = useRef(null);
 
   const fmt = (s) => {
-  const minutes = String(Math.floor(s / 60)).padStart(2, "0");
-  const seconds = String(s % 60).padStart(2, "0");
-  return minutes + ":" + seconds;
-};
+    const minutes = String(Math.floor(s / 60)).padStart(2, "0");
+    const seconds = String(s % 60).padStart(2, "0");
+    return minutes + ":" + seconds;
+  };
 
   const startRecording = async () => {
+    if (!selectedPatient) {
+      alert("Please select a patient before recording.");
+      return;
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
@@ -88,11 +97,18 @@ export default function AudioRecorder({ onUploadComplete }) {
     const formData = new FormData();
 
     formData.append("audio", blob, filename);
-    formData.append("doctor_id", "DOC_001");
-    formData.append("patient_id", "PAT_001");
+    formData.append("doctor_id", doctorId || "DOC_UNKNOWN");
+    formData.append("doctor_email", doctorEmail || "unknown");
+
+    formData.append("patient_id", selectedPatient?.patient_id || "PAT_UNKNOWN");
+    formData.append(
+      "patient_name",
+      selectedPatient?.patient_name || "Unknown Patient"
+    );
+    formData.append("patient_phone", selectedPatient?.phone || "");
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/transcribe`, {
+      const res = await fetch(API_BASE_URL + "/api/transcribe", {
         method: "POST",
         body: formData,
       });
@@ -112,7 +128,7 @@ export default function AudioRecorder({ onUploadComplete }) {
   const pollResult = (id) => {
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/result/${id}`);
+        const res = await fetch(API_BASE_URL + "/api/result/" + id);
         const data = await res.json();
 
         if (data.status === "done") {
@@ -137,15 +153,39 @@ export default function AudioRecorder({ onUploadComplete }) {
   const downloadPdf = () => {
     if (!consultationId) return;
 
-    window.open(
-      `${API_BASE_URL}/api/report/pdf/${consultationId}`,
-      "_blank"
-    );
+    window.open(API_BASE_URL + "/api/report/pdf/" + consultationId, "_blank");
   };
 
   return (
     <div style={{ maxWidth: "680px", margin: "0 auto", padding: "24px" }}>
       <h2 style={{ marginBottom: "16px" }}>Consultation Recorder</h2>
+
+      {selectedPatient ? (
+        <div
+          style={{
+            border: "1px solid #A5D6A7",
+            background: "#E8F5E9",
+            padding: "12px",
+            borderRadius: "10px",
+            marginBottom: "16px",
+          }}
+        >
+          <strong>Selected Patient:</strong> {selectedPatient.patient_name} |{" "}
+          {selectedPatient.patient_id} | {selectedPatient.phone}
+        </div>
+      ) : (
+        <div
+          style={{
+            border: "1px solid #FFCC80",
+            background: "#FFF8E1",
+            padding: "12px",
+            borderRadius: "10px",
+            marginBottom: "16px",
+          }}
+        >
+          Please select a patient before recording.
+        </div>
+      )}
 
       <div
         style={{
@@ -183,9 +223,7 @@ export default function AudioRecorder({ onUploadComplete }) {
         )}
 
         {status === "uploading" && (
-          <p style={{ color: "#2196F3", margin: 0 }}>
-            ⏳ Uploading audio...
-          </p>
+          <p style={{ color: "#2196F3", margin: 0 }}>⏳ Uploading audio...</p>
         )}
 
         {status === "transcribing" && (
@@ -201,9 +239,7 @@ export default function AudioRecorder({ onUploadComplete }) {
         )}
 
         {status === "error" && (
-          <p style={{ color: "red", margin: 0 }}>
-            ❌ Something went wrong.
-          </p>
+          <p style={{ color: "red", margin: 0 }}>❌ Something went wrong.</p>
         )}
       </div>
 
@@ -211,16 +247,20 @@ export default function AudioRecorder({ onUploadComplete }) {
         {status !== "recording" ? (
           <button
             onClick={startRecording}
-            disabled={status === "uploading" || status === "transcribing"}
+            disabled={
+              status === "uploading" ||
+              status === "transcribing" ||
+              !selectedPatient
+            }
             style={{
               flex: 1,
               padding: "12px",
-              backgroundColor: "#e53935",
+              backgroundColor: !selectedPatient ? "#aaa" : "#e53935",
               color: "white",
               border: "none",
               borderRadius: "8px",
               fontSize: "15px",
-              cursor: "pointer",
+              cursor: !selectedPatient ? "not-allowed" : "pointer",
             }}
           >
             🎙 Start Recording
@@ -297,7 +337,9 @@ export default function AudioRecorder({ onUploadComplete }) {
                       }}
                     >
                       <span>{isDoctor ? "🩺" : isPatient ? "🤒" : ""}</span>
-                      <span>{isDoctor ? "Doctor" : isPatient ? "Patient" : ""}</span>
+                      <span>
+                        {isDoctor ? "Doctor" : isPatient ? "Patient" : ""}
+                      </span>
                     </div>
 
                     <div
@@ -450,4 +492,3 @@ export default function AudioRecorder({ onUploadComplete }) {
     </div>
   );
 }
-
