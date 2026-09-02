@@ -374,6 +374,4 @@ When you paste this into GitHub, the first line:
 # 🩸 ErythoLink – Blood Donation & Donor Finder
 ```
 
-will automatically appear as the **large title**, exactly like the large **PhishGuard** title in your reference image.
 
-Also, change the screenshot filenames (`home.png`, `donor-registration.png`, etc.) to match your actual screenshot files.
